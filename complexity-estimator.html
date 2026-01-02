@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Complexity Estimator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .dimension {
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .dimension:last-of-type {
+            border-bottom: none;
+        }
+
+        .dimension-header {
+            margin-bottom: 15px;
+        }
+
+        .dimension-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .dimension-description {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            margin-top: 2px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .option-content {
+            flex: 1;
+        }
+
+        .option-label {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .option-detail {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .score-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .summary {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 2px solid #667eea;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 10px;
+            border-top: 2px solid #667eea;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .summary-label {
+            color: #666;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .size-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .size-small {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .size-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .size-large {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .size-xl {
+            background: #d6d8db;
+            color: #383d41;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .output-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .output-section.visible {
+            display: block;
+        }
+
+        .output-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .output-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            width: auto;
+            background: #28a745;
+            color: white;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .copy-btn.copied {
+            background: #155724;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Task Complexity Estimator</h1>
+            <p>Answer each dimension to generate a comprehensive estimation breakdown</p>
+        </div>
+        
+        <div class="content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <form id="estimationForm">
+                <!-- Code Scope -->
+                <div class="dimension">
+                    <div class="dimension-header">
+                        <div class="dimension-title">Code Scope</div>
+                        <div class="dimension-description">How much of the codebase will be affected?</div>
+                    </div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="codeScope" value="1" required>
+                            <div class="option-content">
+                                <div class="option-label">Minimal <span class="score-badge">1 pt</span></div>
+                                <div class="option-detail">Touching 1-2 files/classes</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="codeScope" value="2">
+                            <div class="option-content">
+                                <div class="option-label">Moderate <span class="score-badge">2 pts</span></div>
+                                <div class="option-detail">Touching 3-5 files/classes</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="codeScope" value="3">
+                            <div class="option-content">
+                                <div class="option-label">Extensive <span class="score-badge">3 pts</span></div>
+                                <div class="option-detail">6+ files or architectural changes</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Code Type -->
+                <div class="dimension">
+                    <div class="dimension-header">
+                        <div class="dimension-title">Code Type</div>
+                        <div class="dimension-description">What kind of code modification is this?</div>
+                    </div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="codeType" value="1" required>
+                            <div class="option-content">
+                                <div class="option-label">New Code <span class="score-badge">1 pt</span></div>
+                                <div class="option-detail">Greenfield development in new area</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="codeType" value="2">
+                            <div class="option-content">
+                                <div class="option-label">Stable Modification <span class="score-badge">2 pts</span></div>
+                                <div class="option-detail">Modifying existing, well-tested code</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="codeType" value="3">
+                            <div class="option-content">
+                                <div class="option-label">Legacy Refactoring <span class="score-badge">3 pts</span></div>
+                                <div class="option-detail">Working with fragile or legacy code</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Database Impact -->
+                <div class="dimension">
+                    <div class="dimension-header">
+                        <div class="dimension-title">Database Impact</div>
+                        <div class="dimension-description">What level of database work is involved?</div>
+                    </div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="database" value="0" required>
+                            <div class="option-content">
+                                <div class="option-label">None <span class="score-badge">0 pts</span></div>
+                                <div class="option-detail">No database changes</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="database" value="1">
+                            <div class="option-content">
+                                <div class="option-label">Simple CRUD <span class="score-badge">1 pt</span></div>
+                                <div class="option-detail">Basic operations on existing tables</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="database" value="2">
+                            <div class="option-content">
+                                <div class="option-label">Schema Changes <span class="score-badge">2 pts</span></div>
+                                <div class="option-detail">New tables or schema modifications</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="database" value="3">
+                            <div class="option-content">
+                                <div class="option-label">Complex Operations <span class="score-badge">3 pts</span></div>
+                                <div class="option-detail">Complex queries, data migrations, or performance-critical work</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dependencies -->
+                <div class="dimension">
+                    <div class="dimension-header">
+                        <div class="dimension-title">Dependencies & Integration</div>
+                        <div class="dimension-description">How many systems or layers are involved?</div>
+                    </div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="dependencies" value="1" required>
+                            <div class="option-content">
+                                <div class="option-label">Self-Contained <span class="score-badge">1 pt</span></div>
+                                <div class="option-detail">Within one application layer</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="dependencies" value="2">
+                            <div class="option-content">
+                                <div class="option-label">Cross-Layer <span class="score-badge">2 pts</span></div>
+                                <div class="option-detail">UI → API → Data integration</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="dependencies" value="3">
+                            <div class="option-content">
+                                <div class="option-label">External Integration <span class="score-badge">3 pts</span></div>
+                                <div class="option-detail">External APIs, third-party services, or multiple systems</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Testing Complexity -->
+                <div class="dimension">
+                    <div class="dimension-header">
+                        <div class="dimension-title">Testing Complexity</div>
+                        <div class="dimension-description">What testing approach is required?</div>
+                    </div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="testing" value="1" required>
+                            <div class="option-content">
+                                <div class="option-label">Unit Tests <span class="score-badge">1 pt</span></div>
+                                <div class="option-detail">Simple unit tests only</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="testing" value="2">
+                            <div class="option-content">
+                                <div class="option-label">Integration Tests <span class="score-badge">2 pts</span></div>
+                                <div class="option-detail">Integration tests or database setup required</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="testing" value="3">
+                            <div class="option-content">
+                                <div class="option-label">Complex Testing <span class="score-badge">3 pts</span></div>
+                                <div class="option-detail">Complex test data, E2E tests, or external dependency testing</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- UI/UX Complexity -->
+                <div class="dimension">
+                    <div class="dimension-header">
+                        <div class="dimension-title">UI/UX Complexity</div>
+                        <div class="dimension-description">How complex is the user interface work?</div>
+                    </div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="uiux" value="0" required>
+                            <div class="option-content">
+                                <div class="option-label">None/Backend Only <span class="score-badge">0 pts</span></div>
+                                <div class="option-detail">No UI work or very simple forms</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="uiux" value="1">
+                            <div class="option-content">
+                                <div class="option-label">Standard UI <span class="score-badge">1 pt</span></div>
+                                <div class="option-detail">Basic CRUD screens with validation</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="uiux" value="2">
+                            <div class="option-content">
+                                <div class="option-label">Complex UI <span class="score-badge">2 pts</span></div>
+                                <div class="option-detail">Complex interactions, real-time updates, or advanced styling</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="uiux" value="3">
+                            <div class="option-content">
+                                <div class="option-label">Advanced UI <span class="score-badge">3 pts</span></div>
+                                <div class="option-detail">New component patterns, complex state management, or innovative UX</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Uncertainty/Risk -->
+                <div class="dimension">
+                    <div class="dimension-header">
+                        <div class="dimension-title">Uncertainty & Risk</div>
+                        <div class="dimension-description">How well understood is this work?</div>
+                    </div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="uncertainty" value="1" required>
+                            <div class="option-content">
+                                <div class="option-label">Well-Understood <span class="score-badge">1 pt</span></div>
+                                <div class="option-detail">Clear requirements, done similar work before</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="uncertainty" value="2">
+                            <div class="option-content">
+                                <div class="option-label">Some Unknowns <span class="score-badge">2 pts</span></div>
+                                <div class="option-detail">Need to research approach or explore options</div>
+                            </div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="uncertainty" value="3">
+                            <div class="option-content">
+                                <div class="option-label">High Uncertainty <span class="score-badge">3 pts</span></div>
+                                <div class="option-detail">Significant unknowns, new technology, or unclear requirements</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="summary" id="summary" style="display: none;">
+                    <div class="summary-row">
+                        <span class="summary-label">Code Scope:</span>
+                        <span class="summary-value" id="sumCodeScope">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Code Type:</span>
+                        <span class="summary-value" id="sumCodeType">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Database Impact:</span>
+                        <span class="summary-value" id="sumDatabase">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Dependencies:</span>
+                        <span class="summary-value" id="sumDependencies">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Testing:</span>
+                        <span class="summary-value" id="sumTesting">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">UI/UX:</span>
+                        <span class="summary-value" id="sumUiux">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Uncertainty:</span>
+                        <span class="summary-value" id="sumUncertainty">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Total Complexity Score:</span>
+                        <span class="summary-value" id="totalScore">0 points</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Estimated Size:</span>
+                        <span class="summary-value" id="estimatedSize"></span>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
+                    <button type="submit" class="btn-primary" id="generateBtn">Generate Jira Comment</button>
+                </div>
+                <div id="validationMessage" style="display: none; color: #dc3545; text-align: center; margin-top: 15px; font-weight: 500;">
+                    ⚠️ Please answer all dimensions before generating
+                </div>
+            </form>
+
+            <div class="output-section" id="outputSection">
+                <div class="output-header">📋 Jira Comment (Ready to Copy)</div>
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: 500; margin-right: 15px;">Format:</label>
+                    <label style="margin-right: 20px; cursor: pointer;">
+                        <input type="radio" name="jiraFormat" value="wiki" checked onchange="regenerateOutput()"> 
+                        Jira Wiki Markup (Server/Data Center)
+                    </label>
+                    <label style="cursor: pointer;">
+                        <input type="radio" name="jiraFormat" value="markdown" onchange="regenerateOutput()"> 
+                        Markdown (Cloud)
+                    </label>
+                </div>
+                <div class="output-box" id="outputBox"></div>
+                <button type="button" class="copy-btn" onclick="copyToClipboard()">
+                    <span id="copyBtnText">Copy to Clipboard</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lastFormData = null;
+        
+        const dimensions = {
+            codeScope: {
+                1: 'Minimal (1-2 files)',
+                2: 'Moderate (3-5 files)',
+                3: 'Extensive (6+ files/architectural)'
+            },
+            codeType: {
+                1: 'New greenfield code',
+                2: 'Modifying stable code',
+                3: 'Legacy/fragile refactoring'
+            },
+            database: {
+                0: 'No changes',
+                1: 'Simple CRUD',
+                2: 'Schema changes',
+                3: 'Complex queries/migrations'
+            },
+            dependencies: {
+                1: 'Self-contained (one layer)',
+                2: 'Cross-layer integration',
+                3: 'External APIs/systems'
+            },
+            testing: {
+                1: 'Unit tests only',
+                2: 'Integration tests',
+                3: 'Complex test scenarios'
+            },
+            uiux: {
+                0: 'None/Backend only',
+                1: 'Standard CRUD screens',
+                2: 'Complex interactions',
+                3: 'Advanced patterns/state'
+            },
+            uncertainty: {
+                1: 'Well-understood',
+                2: 'Some unknowns',
+                3: 'High uncertainty'
+            }
+        };
+
+        // Add visual feedback for selected options
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const radio = this.querySelector('input[type="radio"]');
+                const name = radio.name;
+                
+                // Remove selected class from all options in this group
+                document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                    r.closest('.option').classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                radio.checked = true;
+                
+                updateSummary();
+                updateProgress();
+            });
+        });
+
+        function updateProgress() {
+            const form = document.getElementById('estimationForm');
+            const requiredFields = form.querySelectorAll('input[required]');
+            const fieldGroups = new Set();
+            
+            requiredFields.forEach(field => {
+                fieldGroups.add(field.name);
+            });
+            
+            let completedGroups = 0;
+            fieldGroups.forEach(groupName => {
+                const checkedInGroup = form.querySelector(`input[name="${groupName}"]:checked`);
+                if (checkedInGroup) completedGroups++;
+            });
+            
+            const progress = (completedGroups / fieldGroups.size) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateSummary() {
+            const form = document.getElementById('estimationForm');
+            const formData = new FormData(form);
+            
+            let allFilled = true;
+            let total = 0;
+            
+            for (let [key, value] of formData.entries()) {
+                const points = parseInt(value);
+                total += points;
+                const label = dimensions[key][value];
+                document.getElementById('sum' + key.charAt(0).toUpperCase() + key.slice(1)).textContent = 
+                    `${points} pt${points !== 1 ? 's' : ''} (${label})`;
+            }
+            
+            // Check if all required fields are filled
+            const requiredFields = form.querySelectorAll('input[required]');
+            const fieldGroups = new Set();
+            requiredFields.forEach(field => fieldGroups.add(field.name));
+            
+            fieldGroups.forEach(groupName => {
+                if (!form.querySelector(`input[name="${groupName}"]:checked`)) {
+                    allFilled = false;
+                }
+            });
+            
+            if (allFilled) {
+                document.getElementById('summary').style.display = 'block';
+                document.getElementById('totalScore').textContent = `${total} points`;
+                
+                const size = getSize(total);
+                const sizeElement = document.getElementById('estimatedSize');
+                sizeElement.innerHTML = `<span class="size-badge size-${size.toLowerCase()}">${size}</span>`;
+            }
+        }
+
+        function getSize(score) {
+            if (score <= 8) return 'Small';
+            if (score <= 12) return 'Medium';
+            if (score <= 15) return 'Large';
+            return 'XL';
+        }
+
+        document.getElementById('estimationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Check if all dimensions are filled
+            const requiredFields = this.querySelectorAll('input[required]');
+            const fieldGroups = new Set();
+            requiredFields.forEach(field => fieldGroups.add(field.name));
+            
+            let allFilled = true;
+            const unfilledDimensions = [];
+            
+            fieldGroups.forEach(groupName => {
+                if (!this.querySelector(`input[name="${groupName}"]:checked`)) {
+                    allFilled = false;
+                    const dimensionElement = this.querySelector(`input[name="${groupName}"]`).closest('.dimension');
+                    unfilledDimensions.push(dimensionElement);
+                }
+            });
+            
+            if (!allFilled) {
+                // Show validation message
+                document.getElementById('validationMessage').style.display = 'block';
+                
+                // Highlight unfilled dimensions
+                unfilledDimensions.forEach(dim => {
+                    dim.style.background = '#fff5f5';
+                    dim.style.border = '2px solid #dc3545';
+                    dim.style.borderRadius = '8px';
+                    dim.style.padding = '15px';
+                    dim.style.marginBottom = '20px';
+                });
+                
+                // Scroll to first unfilled dimension
+                if (unfilledDimensions.length > 0) {
+                    unfilledDimensions[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                
+                // Remove highlights after 3 seconds
+                setTimeout(() => {
+                    unfilledDimensions.forEach(dim => {
+                        dim.style.background = '';
+                        dim.style.border = '';
+                        dim.style.padding = '';
+                    });
+                    document.getElementById('validationMessage').style.display = 'none';
+                }, 3000);
+                
+                return;
+            }
+            
+            lastFormData = new FormData(this);
+            generateOutput();
+            document.getElementById('outputSection').classList.add('visible');
+            document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        function regenerateOutput() {
+            if (lastFormData) {
+                generateOutput();
+            }
+        }
+
+        function generateOutput() {
+            const format = document.querySelector('input[name="jiraFormat"]:checked').value;
+            let total = 0;
+            let breakdown = [];
+            
+            if (format === 'wiki') {
+                // Jira Wiki Markup (Server/Data Center)
+                breakdown.push('h3. Complexity Assessment');
+                breakdown.push('');
+                
+                for (let [key, value] of lastFormData.entries()) {
+                    const points = parseInt(value);
+                    total += points;
+                    const label = dimensions[key][value];
+                    const dimensionName = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                    breakdown.push(`*${dimensionName}:* ${points} pt${points !== 1 ? 's' : ''} - ${label}`);
+                }
+                
+                breakdown.push('');
+                breakdown.push('----');
+                breakdown.push('');
+                
+                const size = getSize(total);
+                breakdown.push(`*Total Complexity Score:* ${total} points`);
+                breakdown.push(`*Estimated Size:* {color:#${getSizeColor(size)}}*${size}*{color}`);
+                breakdown.push('');
+                breakdown.push('h4. Size Guidelines');
+                breakdown.push('* Small (6-8 pts): 1-2 days');
+                breakdown.push('* Medium (9-12 pts): 3-5 days');
+                breakdown.push('* Large (13-15 pts): 1-2 weeks');
+                breakdown.push('* XL (16+ pts): Consider breaking down further');
+            } else {
+                // Markdown (Jira Cloud)
+                breakdown.push('### Complexity Assessment');
+                breakdown.push('');
+                
+                for (let [key, value] of lastFormData.entries()) {
+                    const points = parseInt(value);
+                    total += points;
+                    const label = dimensions[key][value];
+                    const dimensionName = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                    breakdown.push(`**${dimensionName}:** ${points} pt${points !== 1 ? 's' : ''} - ${label}`);
+                }
+                
+                breakdown.push('');
+                breakdown.push('---');
+                breakdown.push('');
+                
+                const size = getSize(total);
+                breakdown.push(`**Total Complexity Score:** ${total} points`);
+                breakdown.push(`**Estimated Size:** **${size}**`);
+                breakdown.push('');
+                breakdown.push('#### Size Guidelines');
+                breakdown.push('* Small (6-8 pts): 1-2 days');
+                breakdown.push('* Medium (9-12 pts): 3-5 days');
+                breakdown.push('* Large (13-15 pts): 1-2 weeks');
+                breakdown.push('* XL (16+ pts): Consider breaking down further');
+            }
+            
+            const output = breakdown.join('\n');
+            document.getElementById('outputBox').textContent = output;
+        }
+
+        function getSizeColor(size) {
+            const colors = {
+                'Small': '14892c',
+                'Medium': 'f6c342',
+                'Large': 'de350b',
+                'XL': '42526e'
+            };
+            return colors[size] || '000000';
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('outputBox').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copyBtnText');
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                document.querySelector('.copy-btn').classList.add('copied');
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    document.querySelector('.copy-btn').classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('estimationForm').reset();
+            document.getElementById('summary').style.display = 'none';
+            document.getElementById('outputSection').classList.remove('visible');
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        // Initialize progress bar
+        updateProgress();
+    </script>
+</body>
+</html>
