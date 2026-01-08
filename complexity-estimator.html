@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,7 +24,7 @@
             margin: 0 auto;
             background: white;
             border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             overflow: hidden;
         }
 
@@ -294,13 +295,14 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
             <h1>Task Complexity Estimator</h1>
             <p>Answer each dimension to generate a comprehensive estimation breakdown</p>
         </div>
-        
+
         <div class="content">
             <div class="progress-bar">
                 <div class="progress-fill" id="progressFill"></div>
@@ -355,14 +357,16 @@
                         <label class="option">
                             <input type="radio" name="codeType" value="2">
                             <div class="option-content">
-                                <div class="option-label">Stable Modification <span class="score-badge">2 pts</span></div>
+                                <div class="option-label">Stable Modification <span class="score-badge">2 pts</span>
+                                </div>
                                 <div class="option-detail">Modifying existing, well-tested code</div>
                             </div>
                         </label>
                         <label class="option">
                             <input type="radio" name="codeType" value="3">
                             <div class="option-content">
-                                <div class="option-label">Legacy Refactoring <span class="score-badge">3 pts</span></div>
+                                <div class="option-label">Legacy Refactoring <span class="score-badge">3 pts</span>
+                                </div>
                                 <div class="option-detail">Working with fragile or legacy code</div>
                             </div>
                         </label>
@@ -400,8 +404,10 @@
                         <label class="option">
                             <input type="radio" name="database" value="3">
                             <div class="option-content">
-                                <div class="option-label">Complex Operations <span class="score-badge">3 pts</span></div>
-                                <div class="option-detail">Complex queries, data migrations, or performance-critical work</div>
+                                <div class="option-label">Complex Operations <span class="score-badge">3 pts</span>
+                                </div>
+                                <div class="option-detail">Complex queries, data migrations, or performance-critical
+                                    work</div>
                             </div>
                         </label>
                     </div>
@@ -431,8 +437,10 @@
                         <label class="option">
                             <input type="radio" name="dependencies" value="3">
                             <div class="option-content">
-                                <div class="option-label">External Integration <span class="score-badge">3 pts</span></div>
-                                <div class="option-detail">External APIs, third-party services, or multiple systems</div>
+                                <div class="option-label">External Integration <span class="score-badge">3 pts</span>
+                                </div>
+                                <div class="option-detail">External APIs, third-party services, or multiple systems
+                                </div>
                             </div>
                         </label>
                     </div>
@@ -463,7 +471,8 @@
                             <input type="radio" name="testing" value="3">
                             <div class="option-content">
                                 <div class="option-label">Complex Testing <span class="score-badge">3 pts</span></div>
-                                <div class="option-detail">Complex test data, E2E tests, or external dependency testing</div>
+                                <div class="option-detail">Complex test data, E2E tests, or external dependency testing
+                                </div>
                             </div>
                         </label>
                     </div>
@@ -494,14 +503,16 @@
                             <input type="radio" name="uiux" value="2">
                             <div class="option-content">
                                 <div class="option-label">Complex UI <span class="score-badge">2 pts</span></div>
-                                <div class="option-detail">Complex interactions, real-time updates, or advanced styling</div>
+                                <div class="option-detail">Complex interactions, real-time updates, or advanced styling
+                                </div>
                             </div>
                         </label>
                         <label class="option">
                             <input type="radio" name="uiux" value="3">
                             <div class="option-content">
                                 <div class="option-label">Advanced UI <span class="score-badge">3 pts</span></div>
-                                <div class="option-detail">New component patterns, complex state management, or innovative UX</div>
+                                <div class="option-detail">New component patterns, complex state management, or
+                                    innovative UX</div>
                             </div>
                         </label>
                     </div>
@@ -532,7 +543,8 @@
                             <input type="radio" name="uncertainty" value="3">
                             <div class="option-content">
                                 <div class="option-label">High Uncertainty <span class="score-badge">3 pts</span></div>
-                                <div class="option-detail">Significant unknowns, new technology, or unclear requirements</div>
+                                <div class="option-detail">Significant unknowns, new technology, or unclear requirements
+                                </div>
                             </div>
                         </label>
                     </div>
@@ -581,24 +593,14 @@
                     <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
                     <button type="submit" class="btn-primary" id="generateBtn">Generate Jira Comment</button>
                 </div>
-                <div id="validationMessage" style="display: none; color: #dc3545; text-align: center; margin-top: 15px; font-weight: 500;">
+                <div id="validationMessage"
+                    style="display: none; color: #dc3545; text-align: center; margin-top: 15px; font-weight: 500;">
                     ⚠️ Please answer all dimensions before generating
                 </div>
             </form>
 
             <div class="output-section" id="outputSection">
                 <div class="output-header">📋 Jira Comment (Ready to Copy)</div>
-                <div style="margin-bottom: 15px;">
-                    <label style="font-weight: 500; margin-right: 15px;">Format:</label>
-                    <label style="margin-right: 20px; cursor: pointer;">
-                        <input type="radio" name="jiraFormat" value="wiki" checked onchange="regenerateOutput()"> 
-                        Jira Wiki Markup (Server/Data Center)
-                    </label>
-                    <label style="cursor: pointer;">
-                        <input type="radio" name="jiraFormat" value="markdown" onchange="regenerateOutput()"> 
-                        Markdown (Cloud)
-                    </label>
-                </div>
                 <div class="output-box" id="outputBox"></div>
                 <button type="button" class="copy-btn" onclick="copyToClipboard()">
                     <span id="copyBtnText">Copy to Clipboard</span>
@@ -609,7 +611,7 @@
 
     <script>
         let lastFormData = null;
-        
+
         const dimensions = {
             codeScope: {
                 1: 'Minimal (1-2 files)',
@@ -652,19 +654,19 @@
 
         // Add visual feedback for selected options
         document.querySelectorAll('.option').forEach(option => {
-            option.addEventListener('click', function() {
+            option.addEventListener('click', function () {
                 const radio = this.querySelector('input[type="radio"]');
                 const name = radio.name;
-                
+
                 // Remove selected class from all options in this group
                 document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
                     r.closest('.option').classList.remove('selected');
                 });
-                
+
                 // Add selected class to clicked option
                 this.classList.add('selected');
                 radio.checked = true;
-                
+
                 updateSummary();
                 updateProgress();
             });
@@ -674,17 +676,17 @@
             const form = document.getElementById('estimationForm');
             const requiredFields = form.querySelectorAll('input[required]');
             const fieldGroups = new Set();
-            
+
             requiredFields.forEach(field => {
                 fieldGroups.add(field.name);
             });
-            
+
             let completedGroups = 0;
             fieldGroups.forEach(groupName => {
                 const checkedInGroup = form.querySelector(`input[name="${groupName}"]:checked`);
                 if (checkedInGroup) completedGroups++;
             });
-            
+
             const progress = (completedGroups / fieldGroups.size) * 100;
             document.getElementById('progressFill').style.width = progress + '%';
         }
@@ -692,33 +694,33 @@
         function updateSummary() {
             const form = document.getElementById('estimationForm');
             const formData = new FormData(form);
-            
+
             let allFilled = true;
             let total = 0;
-            
+
             for (let [key, value] of formData.entries()) {
                 const points = parseInt(value);
                 total += points;
                 const label = dimensions[key][value];
-                document.getElementById('sum' + key.charAt(0).toUpperCase() + key.slice(1)).textContent = 
+                document.getElementById('sum' + key.charAt(0).toUpperCase() + key.slice(1)).textContent =
                     `${points} pt${points !== 1 ? 's' : ''} (${label})`;
             }
-            
+
             // Check if all required fields are filled
             const requiredFields = form.querySelectorAll('input[required]');
             const fieldGroups = new Set();
             requiredFields.forEach(field => fieldGroups.add(field.name));
-            
+
             fieldGroups.forEach(groupName => {
                 if (!form.querySelector(`input[name="${groupName}"]:checked`)) {
                     allFilled = false;
                 }
             });
-            
+
             if (allFilled) {
                 document.getElementById('summary').style.display = 'block';
                 document.getElementById('totalScore').textContent = `${total} points`;
-                
+
                 const size = getSize(total);
                 const sizeElement = document.getElementById('estimatedSize');
                 sizeElement.innerHTML = `<span class="size-badge size-${size.toLowerCase()}">${size}</span>`;
@@ -732,17 +734,17 @@
             return 'XL';
         }
 
-        document.getElementById('estimationForm').addEventListener('submit', function(e) {
+        document.getElementById('estimationForm').addEventListener('submit', function (e) {
             e.preventDefault();
-            
+
             // Check if all dimensions are filled
             const requiredFields = this.querySelectorAll('input[required]');
             const fieldGroups = new Set();
             requiredFields.forEach(field => fieldGroups.add(field.name));
-            
+
             let allFilled = true;
             const unfilledDimensions = [];
-            
+
             fieldGroups.forEach(groupName => {
                 if (!this.querySelector(`input[name="${groupName}"]:checked`)) {
                     allFilled = false;
@@ -750,11 +752,11 @@
                     unfilledDimensions.push(dimensionElement);
                 }
             });
-            
+
             if (!allFilled) {
                 // Show validation message
                 document.getElementById('validationMessage').style.display = 'block';
-                
+
                 // Highlight unfilled dimensions
                 unfilledDimensions.forEach(dim => {
                     dim.style.background = '#fff5f5';
@@ -763,12 +765,12 @@
                     dim.style.padding = '15px';
                     dim.style.marginBottom = '20px';
                 });
-                
+
                 // Scroll to first unfilled dimension
                 if (unfilledDimensions.length > 0) {
                     unfilledDimensions[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
-                
+
                 // Remove highlights after 3 seconds
                 setTimeout(() => {
                     unfilledDimensions.forEach(dim => {
@@ -778,10 +780,10 @@
                     });
                     document.getElementById('validationMessage').style.display = 'none';
                 }, 3000);
-                
+
                 return;
             }
-            
+
             lastFormData = new FormData(this);
             generateOutput();
             document.getElementById('outputSection').classList.add('visible');
@@ -795,64 +797,35 @@
         }
 
         function generateOutput() {
-            const format = document.querySelector('input[name="jiraFormat"]:checked').value;
             let total = 0;
             let breakdown = [];
-            
-            if (format === 'wiki') {
-                // Jira Wiki Markup (Server/Data Center)
-                breakdown.push('h3. Complexity Assessment');
-                breakdown.push('');
-                
-                for (let [key, value] of lastFormData.entries()) {
-                    const points = parseInt(value);
-                    total += points;
-                    const label = dimensions[key][value];
-                    const dimensionName = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-                    breakdown.push(`*${dimensionName}:* ${points} pt${points !== 1 ? 's' : ''} - ${label}`);
-                }
-                
-                breakdown.push('');
-                breakdown.push('----');
-                breakdown.push('');
-                
-                const size = getSize(total);
-                breakdown.push(`*Total Complexity Score:* ${total} points`);
-                breakdown.push(`*Estimated Size:* {color:#${getSizeColor(size)}}*${size}*{color}`);
-                breakdown.push('');
-                breakdown.push('h4. Size Guidelines');
-                breakdown.push('* Small (6-8 pts): 1-2 days');
-                breakdown.push('* Medium (9-12 pts): 3-5 days');
-                breakdown.push('* Large (13-15 pts): 1-2 weeks');
-                breakdown.push('* XL (16+ pts): Consider breaking down further');
-            } else {
-                // Markdown (Jira Cloud)
-                breakdown.push('### Complexity Assessment');
-                breakdown.push('');
-                
-                for (let [key, value] of lastFormData.entries()) {
-                    const points = parseInt(value);
-                    total += points;
-                    const label = dimensions[key][value];
-                    const dimensionName = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-                    breakdown.push(`**${dimensionName}:** ${points} pt${points !== 1 ? 's' : ''} - ${label}`);
-                }
-                
-                breakdown.push('');
-                breakdown.push('---');
-                breakdown.push('');
-                
-                const size = getSize(total);
-                breakdown.push(`**Total Complexity Score:** ${total} points`);
-                breakdown.push(`**Estimated Size:** **${size}**`);
-                breakdown.push('');
-                breakdown.push('#### Size Guidelines');
-                breakdown.push('* Small (6-8 pts): 1-2 days');
-                breakdown.push('* Medium (9-12 pts): 3-5 days');
-                breakdown.push('* Large (13-15 pts): 1-2 weeks');
-                breakdown.push('* XL (16+ pts): Consider breaking down further');
+
+            // Markdown (Jira Cloud)
+            breakdown.push('### Complexity Assessment');
+            breakdown.push('');
+
+            for (let [key, value] of lastFormData.entries()) {
+                const points = parseInt(value);
+                total += points;
+                const label = dimensions[key][value];
+                const dimensionName = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()).toUpperCase();
+                breakdown.push(`**${dimensionName}:** ${points} pt${points !== 1 ? 's' : ''} - ${label}`);
             }
-            
+
+            breakdown.push('');
+            breakdown.push('---');
+            breakdown.push('');
+
+            const size = getSize(total);
+            breakdown.push(`**Total Complexity Score:** ${total} points`);
+            breakdown.push(`**Estimated Size:** **${size}**`);
+            // breakdown.push('');
+            // breakdown.push('#### Size Guidelines');
+            // breakdown.push('* Small (6-8 pts): 1-2 days');
+            // breakdown.push('* Medium (9-12 pts): 3-5 days');
+            // breakdown.push('* Large (13-15 pts): 1-2 weeks');
+            // breakdown.push('* XL (16+ pts): Consider breaking down further');
+
             const output = breakdown.join('\n');
             document.getElementById('outputBox').textContent = output;
         }
@@ -874,7 +847,7 @@
                 const originalText = btn.textContent;
                 btn.textContent = '✓ Copied!';
                 document.querySelector('.copy-btn').classList.add('copied');
-                
+
                 setTimeout(() => {
                     btn.textContent = originalText;
                     document.querySelector('.copy-btn').classList.remove('copied');
@@ -894,4 +867,5 @@
         updateProgress();
     </script>
 </body>
+
 </html>
